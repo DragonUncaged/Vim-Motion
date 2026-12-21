@@ -73,8 +73,11 @@ jobs:
       - if: steps.pw-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
 
-      - name: Build (postbuild runs the CSP check)
+      # As a Vercel preview, so a hash that only holds for production fails here and not on the deploy.
+      - name: Build as a preview (postbuild runs the CSP check)
         run: npm run build
+        env:
+          VERCEL_ENV: preview
 
       - run: npm run e2e
 
