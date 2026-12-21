@@ -15,7 +15,7 @@ const { fireAnEvent } = require('jsdom/lib/jsdom/living/helpers/events.js') as {
   fireAnEvent: (name: string, target: unknown, iface: unknown, init: object) => boolean;
 };
 const KeyboardEvent = require('jsdom/lib/generated/idl/KeyboardEvent.js') as unknown;
-const { implForWrapper } = require('jsdom/lib/generated/idl/utils.js') as {
+const { implForWrapper } = require('jsdom/lib/generated/idl/webidl2js-api.js') as {
   implForWrapper: (wrapper: unknown) => unknown;
 };
 

@@ -4,8 +4,10 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-// Vercel's per-deployment id ends up in inline scripts and would break the committed CSP hashes.
+// Both reach inline scripts and would break the committed CSP hashes: Vercel's per-deployment id, and
+// the crossorigin attribute Next adds to the manifest link only when VERCEL_ENV is 'preview'.
 delete process.env.NEXT_DEPLOYMENT_ID;
+delete process.env.VERCEL_ENV;
 
 // No `preload` on HSTS (a one-way door for the deployer), and no Cache-Control: Next ignores it here.
 const securityHeaders = [

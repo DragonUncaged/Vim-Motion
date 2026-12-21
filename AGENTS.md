@@ -488,8 +488,8 @@ in a second, so neither can drift from what a contributor runs.
   is now the React Compiler set.** Twelve of the fourteen new rules pass and are on.
   `set-state-in-effect` and `refs` are off, with the reason and the remedy at the block that
   disables them — adopting either is a change to the components, not to the lint config.
-- **Two things in `next.config.ts` keep `csp-hashes.json` reproducible, and the set is
-  worthless without both.** `generateBuildId` hashes the versions the lockfile pins, because the
+- **Three things in `next.config.ts` keep `csp-hashes.json` reproducible, and the set is
+  worthless without all of them.** `generateBuildId` hashes the versions the lockfile pins, because the
   build id is in every page's flight payload and the default is random — never the file's bytes,
   which npm 11's `npm install` (Vercel's install step) rewrites. `PathIndependentModuleIds` folds
   the project's absolute path out of webpack's module identifiers before they are hashed into
@@ -498,7 +498,12 @@ in a second, so neither can drift from what a contributor runs.
   own relativising does not reach, and without this the hashes are a function of the directory
   the repo is checked out into and `npm run build` is red everywhere but the machine that last
   regenerated the file. **Test either with a second clone at a different path, never a second
-  build in the same one.**
+  build in the same one.** Deleting `VERCEL_ENV` is the third: Next puts a `crossorigin` on the
+  manifest link only in a preview, which failed every preview deploy while production passed on
+  the same tree. The `e2e` job builds with `VERCEL_ENV=preview` to hold that.
+- **Every npm bump needs `csp-hashes.json` regenerated, so a Dependabot npm PR is red until
+  someone does it.** The build id is a hash of the lockfile's pins. On its branch: `npm ci`,
+  `npm run build`, `npm run csp:hashes`, `npm run build`, commit the file.
 - **A wholesale `e2e` failure usually means the CSP, not the layout.** Under a stale policy the
   browser refuses every inline script, nothing hydrates (`[pageerror] t.reason.enqueueModel is
 not a function`) and all ~69 layout assertions fail together. Check `npm run build` first.
@@ -510,10 +515,9 @@ not a function`) and all ~69 layout assertions fail together. Check `npm run bui
   it is what `.github/dependabot.yml` bumps, SHA and comment together. `.npmrc` sets
   `engine-strict=true` so a wrong Node fails at install with the range from `engines` rather
   than later on a missing `--experimental-strip-types`.
-- **CI has still never run on GitHub** — there is no remote. The substitute is both jobs,
-  step by step, in a fresh clone at a path that is not this one. Run them there and not in a
-  worktree, whose warm `node_modules` and warm `.next` hide exactly the failures CI exists to
-  catch.
+- **To check CI before pushing, run both jobs step by step in a fresh clone** at a path that is
+  not this one, never in a worktree, whose warm `node_modules` and warm `.next` hide exactly the
+  failures CI exists to catch.
 
 ## Maintaining this file
 
