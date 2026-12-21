@@ -248,6 +248,7 @@ export function feedKeys(view: EditorView, keys: string): void {
       if (input) {
         input.value = rest.join('');
         input.dispatchEvent(
+          // eslint-disable-next-line @typescript-eslint/no-deprecated -- the package's prompt submits on `keyCode` alone.
           new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }),
         );
       }

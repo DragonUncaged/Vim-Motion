@@ -15,8 +15,24 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    # These change behaviour often enough to review one at a time.
+    # Majors held back on purpose: Next stays on 15, typescript-eslint and eslint-config-next cap
+    # TypeScript below 6.1, and @types/node follows the Node major in .nvmrc.
+    ignore:
+      - dependency-name: next
+        update-types: ['version-update:semver-major']
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     groups:
+      # react and react-dom must be the exact same version or the build throws.
+      react:
+        patterns:
+          - react
+          - react-dom
+          - '@types/react'
+          - '@types/react-dom'
+      # The excluded ones change behaviour often enough to review on their own.
       production:
         dependency-type: production
         exclude-patterns:
