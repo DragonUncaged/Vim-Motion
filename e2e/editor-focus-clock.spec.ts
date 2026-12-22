@@ -4,8 +4,6 @@ const BUFFER_TEXT = 'const habit';
 
 async function focusEditor(page: Page) {
   await page.locator('.cm-content').first().waitFor({ timeout: 15_000 });
-  const overlay = page.getByTestId('focus-overlay');
-  if ((await overlay.count()) > 0) await overlay.click();
   await expect(page.locator('.cm-content').first()).toBeFocused();
 }
 
@@ -69,6 +67,7 @@ test('the attempt clock runs while the editor is focused and stops when it is no
   await page.waitForTimeout(1_500);
   expect(await clockMs(page)).toBe(paused);
 
+  await page.getByTestId('focus-overlay').click();
   await focusEditor(page);
   const resumed = await clockMs(page);
   expect(resumed).toBeLessThan(paused + 1_000);
