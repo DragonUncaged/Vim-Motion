@@ -1,0 +1,96 @@
+name: CSP hashes
+
+# A Dependabot npm PR changes the build id, and with it every hash in csp-hashes.json, so CI fails
+# until the file is regenerated. This does that on the PR's own branch.
+on:
+  pull_request:
+    paths: [package-lock.json]
+
+permissions: {}
+
+concurrency:
+  group: csp-hashes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Runs the updated packages' code, so it can only read.
+  regenerate:
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      # Not `npm run build`: its postbuild check fails on the stale hashes this is here to replace.
+      - run: npx next build
+
+      - run: npm run csp:hashes
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: csp-hashes
+          path: csp-hashes.json
+          if-no-files-found: error
+          retention-days: 1
+
+  # Can push, so it runs no package code and takes nothing from the job above but checked hashes.
+  commit:
+    needs: regenerate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: csp-hashes
+          path: ${{ runner.temp }}/csp
+
+      - name: Commit the new hashes and start CI
+        env:
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          GH_TOKEN: ${{ github.token }}
+          HASHES: ${{ runner.temp }}/csp/csp-hashes.json
+        run: |
+          # \z and not $, which would also accept a trailing newline.
+          jq -e '
+            type == "object" and length > 0 and
+            all(to_entries[];
+              (.key | test("\\A/[A-Za-z0-9._/()*-]*\\z")) and
+              (.value | type == "array" and length > 0 and
+                all(.[]; type == "string" and test("\\A\u0027sha256-[A-Za-z0-9+/]{43}=\u0027\\z"))))
+          ' "$HASHES" > /dev/null || { echo "::error::The regenerated file is not a set of script hashes."; exit 1; }
+
+          cp "$HASHES" csp-hashes.json
+          if git diff --quiet -- csp-hashes.json; then
+            echo "csp-hashes.json is already current."
+            exit 0
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # The marker lets Dependabot keep rebasing a branch it did not write the last commit of.
+          git commit -m 'Regenerate csp-hashes.json [dependabot skip]' -- csp-hashes.json
+          git push origin "HEAD:refs/heads/$BRANCH"
+
+          # A push made with this token does not start CI by itself.
+          gh workflow run ci.yml --ref "$BRANCH"

@@ -502,9 +502,11 @@ in a second, so neither can drift from what a contributor runs.
   build in the same one.** Deleting `VERCEL_ENV` is the third: Next puts a `crossorigin` on the
   manifest link only in a preview, which failed every preview deploy while production passed on
   the same tree. The `e2e` job builds with `VERCEL_ENV=preview` to hold that.
-- **Every npm bump needs `csp-hashes.json` regenerated, so a Dependabot npm PR is red until
-  someone does it.** The build id is a hash of the lockfile's pins. On its branch: `npm ci`,
-  `npm run build`, `npm run csp:hashes`, `npm run build`, commit the file.
+- **Every npm bump needs `csp-hashes.json` regenerated**, because the build id is a hash of the
+  lockfile's pins. On a Dependabot PR `.github/workflows/csp-hashes.yml` does it: expect a red
+  first run, then a bot commit and a second run. On your own branch do it by hand: `npm ci`,
+  `npm run build`, `npm run csp:hashes`, `npm run build`, commit the file. Its two jobs are split
+  so that no package code ever runs with the token that can push. Keep them apart.
 - **A wholesale `e2e` failure usually means the CSP, not the layout.** Under a stale policy the
   browser refuses every inline script, nothing hydrates (`[pageerror] t.reason.enqueueModel is
 not a function`) and all ~69 layout assertions fail together. Check `npm run build` first.
