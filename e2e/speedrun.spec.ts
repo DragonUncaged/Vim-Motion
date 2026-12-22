@@ -10,8 +10,6 @@ test('after a first solve the sidebar no longer claims there is no solved run', 
   await expect(sidebar).toContainText('No solved run yet');
 
   await page.locator('.cm-content').first().waitFor({ timeout: 15_000 });
-  const overlay = page.getByTestId('focus-overlay');
-  if ((await overlay.count()) > 0) await overlay.click();
   await expect(page.locator('.cm-content').first()).toBeFocused();
   await page.keyboard.press('i');
 
@@ -26,8 +24,6 @@ test('a second run watches the first one replay, key by key', async ({ page }) =
 
   const focusEditor = async () => {
     await page.locator('.cm-content').first().waitFor({ timeout: 15_000 });
-    const overlay = page.getByTestId('focus-overlay');
-    if ((await overlay.count()) > 0) await overlay.click();
     await expect(page.locator('.cm-content').first()).toBeFocused();
   };
 
@@ -111,8 +107,6 @@ test('the sidebar counts the run that has just finished', async ({ page }) => {
   const sidebar = page.getByRole('heading', { name: 'Your record here' }).locator('..');
   const focusEditor = async () => {
     await page.locator('.cm-content').first().waitFor({ timeout: 15_000 });
-    const overlay = page.getByTestId('focus-overlay');
-    if ((await overlay.count()) > 0) await overlay.click();
     await expect(page.locator('.cm-content').first()).toBeFocused();
   };
 

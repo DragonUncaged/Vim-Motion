@@ -274,9 +274,10 @@ the fold of a 12,000px page, and the 404's invitation was to press caps mounted
   changes are announced), and no `Esc` binding of any kind.
 - **The sandbox is the one surface that never autofocuses its editor**, so its focus
   overlay is always up and a spec that clicks `.cm-content` there times out on an intercepted
-  pointer event. Click `getByTestId('focus-overlay')` first, the way a learner does; the
-  lesson and practice stages focus themselves, which is why their specs only click it when it
-  happens to be there.
+  pointer event. Click `getByTestId('focus-overlay')` first, the way a learner does. The lesson
+  and practice stages focus themselves, so their specs wait for focus and click nothing: the
+  overlay is up for a few milliseconds first, and clicking it if present failed about one run
+  in four.
 - **`lib/engine/vim-bridge.ts` is value-import poison outside `components/editor/`.** It imports
   `@replit/codemirror-vim`, so one value import drags ~240 kB into that route's first load —
   silently, because the page still works. Page components type-import from

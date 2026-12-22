@@ -158,15 +158,15 @@ test('every header tab stop shows the site focus ring', async ({ page }) => {
 });
 
 const EDITOR_SURFACES = [
-  { route: '/', name: 'hero' },
+  { route: '/', name: 'hero', focusesItself: false },
   // `change`, not `modes`: the first key of `modes` solves its exercise and moves focus away.
-  { route: '/learn/change', name: 'lesson' },
+  { route: '/learn/change', name: 'lesson', focusesItself: true },
   // Not `weakest`: it can sample an exercise whose `allowedKeys` ends the attempt after a few keys.
-  { route: '/practice/text-objects', name: 'drill' },
-  { route: '/sandbox', name: 'sandbox' },
+  { route: '/practice/text-objects', name: 'drill', focusesItself: true },
+  { route: '/sandbox', name: 'sandbox', focusesItself: false },
 ] as const;
 
-for (const { route, name } of EDITOR_SURFACES) {
+for (const { route, name, focusesItself } of EDITOR_SURFACES) {
   test(`the ${name} editor frame does not grow when thirty lines are typed @1440`, async ({
     page,
   }) => {
@@ -198,8 +198,8 @@ for (const { route, name } of EDITOR_SURFACES) {
 
     const before = { frame: (await frame.boundingBox())!.height, ...(await geometry()) };
 
-    const overlay = page.getByTestId('focus-overlay');
-    if ((await overlay.count()) > 0) await overlay.click();
+    // Where the editor focuses itself the overlay is up for a few milliseconds, and a click races it.
+    if (!focusesItself) await page.getByTestId('focus-overlay').click();
     await expect(content).toBeFocused();
     await page.keyboard.press('i');
     for (let i = 1; i <= 30; i++) {
