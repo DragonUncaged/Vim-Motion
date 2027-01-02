@@ -2,6 +2,8 @@
 
 Learn vim motions by doing them, in a real vim editor, in your browser.
 
+**Try it: [vim-motion.vercel.app](https://vim-motion.vercel.app)**
+
 ![The Vim Clay home page in light mode: the headline beside a live vim editor on the line "the slow way is the long way", with a pending `d` in the status bar and the key strip](docs/screenshots/home-light.png#gh-light-mode-only)
 ![The Vim Clay home page in dark mode: the headline beside a live vim editor on the line "the slow way is the long way", with a pending `d` in the status bar and the key strip](docs/screenshots/home-dark.png#gh-dark-mode-only)
 
